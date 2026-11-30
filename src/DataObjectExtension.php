@@ -27,6 +27,10 @@ class DataObjectExtension extends Extension
                 continue;
             }
 
+            if ($relatedObject->exists() ? !$relatedObject->canEdit() : !$relatedObject->canCreate()) {
+                continue;
+            }
+
             $changed = $this->checkIfFieldHasChangeForHasOnedEdit($relatedObject, $fieldOnRelation, $value);
 
             if ($changed) {

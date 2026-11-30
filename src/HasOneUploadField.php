@@ -66,6 +66,9 @@ class HasOneUploadField extends UploadField
     {
         [$relationName, $fieldOnRelation] = HasOneEdit::getRelationNameAndField($this);
         $record = HasOneEdit::getRelationRecord($this->getRecord(), $relationName);
+        if (!$record || ($record->exists() ? !$record->canEdit() : !$record->canCreate())) {
+            return $this;
+        }
 
         // Check type of relation
         $relation = $record->hasMethod($fieldOnRelation) ? $record->$fieldOnRelation() : null;
