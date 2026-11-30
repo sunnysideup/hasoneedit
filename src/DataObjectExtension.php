@@ -13,7 +13,7 @@ class DataObjectExtension extends Extension
      */
     public function onBeforeWrite()
     {
-        $changed = $this->owner->getChangedFields();
+        $changed = $this->getOwner()->getChangedFields();
         $toWrite = [];
 
         foreach ($changed as $name => $value) {
@@ -21,8 +21,8 @@ class DataObjectExtension extends Extension
                 continue;
             }
 
-            list($relationName, $fieldOnRelation) = HasOneEdit::getRelationNameAndField($name);
-            $relatedObject = HasOneEdit::getRelationRecord($this->owner, $relationName);
+            [$relationName, $fieldOnRelation] = HasOneEdit::getRelationNameAndField($name);
+            $relatedObject = HasOneEdit::getRelationRecord($this->getOwner(), $relationName);
             if ($relatedObject === null) {
                 continue;
             }
@@ -36,7 +36,7 @@ class DataObjectExtension extends Extension
 
         foreach ($toWrite as $relationName => $obj) {
             $obj->write();
-            $this->owner->setField("{$relationName}ID", $obj->ID);
+            $this->getOwner()->setField("{$relationName}ID", $obj->ID);
         }
     }
 
@@ -50,9 +50,8 @@ class DataObjectExtension extends Extension
         if($type && stripos($type, 'Enum') === 0) {
             $dbFieldObject = $relatedObject->dbObject($fieldOnRelation);
             return $dbFieldObject->getDefault() !== $value['after'];
-        } else {
-            return ! empty($value['after']) && $relatedObject->isChanged($fieldOnRelation, DataObject::CHANGE_VALUE);
         }
+        return ! empty($value['after']) && $relatedObject->isChanged($fieldOnRelation, DataObject::CHANGE_VALUE);
     }
 
 

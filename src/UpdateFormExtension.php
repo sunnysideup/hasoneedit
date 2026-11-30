@@ -9,7 +9,7 @@ use SilverStripe\Forms\Form;
 class UpdateFormExtension extends Extension
 {
     /**
-     * @param \SilverStripe\Forms\Form $form
+     * @param Form $form
      */
     public function updateItemEditForm(Form $form)
     {
@@ -17,7 +17,7 @@ class UpdateFormExtension extends Extension
     }
 
     /**
-     * @param \SilverStripe\Forms\Form $form
+     * @param Form $form
      */
     public function updateEditForm(Form $form)
     {
@@ -42,7 +42,7 @@ class UpdateFormExtension extends Extension
                 continue;
             }
 
-            list($relationName, $fieldOnRelation) = HasOneEdit::getRelationNameAndField($name);
+            [$relationName, $fieldOnRelation] = HasOneEdit::getRelationNameAndField($name);
             $relatedObject = HasOneEdit::getRelationRecord($record, $relationName);
             if ($relatedObject === null) {
                 continue;

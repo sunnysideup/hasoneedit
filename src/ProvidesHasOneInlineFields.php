@@ -2,10 +2,14 @@
 
 namespace Sunnysideup\HasOneEdit;
 
+use SilverStripe\ORM\DataObject;
+use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\FormField;
+
 /**
  * Trait ProvidesHasOneInlineFields
  * @package Sunnysideup\HasOneEdit
- * @mixin \SilverStripe\ORM\DataObject
+ * @mixin DataObject
  */
 trait ProvidesHasOneInlineFields
 {
@@ -16,7 +20,7 @@ trait ProvidesHasOneInlineFields
      *               You can set fields to show by providing
      *               db, has_one, many_many, etc. OR
      *               You can also set the names of actual fields - e.g. MyTitle, Notes, etc.
-     * @return \SilverStripe\Forms\FieldList|\SilverStripe\Forms\FormField[]
+     * @return FieldList|FormField[]
      */
     public function provideHasOneInlineFields(string $relationName, ?array $fieldsToShow = [])
     {

@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\HasOneEdit;
 
+use InvalidArgumentException;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\File;
 use SilverStripe\ORM\DataObject;
@@ -21,12 +22,12 @@ class HasOneUploadField extends UploadField
 
     /**
      * HasOneUploadField constructor.
-     * @param \SilverStripe\AssetAdmin\Forms\UploadField $original
+     * @param UploadField $original
      */
     public function __construct(UploadField $original)
     {
         if (!HasOneEdit::isHasOneEditField($original)) {
-            throw new \InvalidArgumentException('Original upload field passed to HasOneUploadField must have the has_one separator "' .
+            throw new InvalidArgumentException('Original upload field passed to HasOneUploadField must have the has_one separator "' .
                 HasOneEdit::FIELD_SEPARATOR . '" in its name.');
         }
 
@@ -47,11 +48,11 @@ class HasOneUploadField extends UploadField
     {
         if ($this->hasOneMultiUpload === null) {
             // Guess from record
-            list($relationName, $fieldOnRelation) = HasOneEdit::getRelationNameAndField($this);
+            [$relationName, $fieldOnRelation] = HasOneEdit::getRelationNameAndField($this);
             $relatedObject = HasOneEdit::getRelationRecord($this->getRecord(), $relationName);
 
             // Multi-upload disabled for has_one components
-            $this->hasOneMultiUpload = !($relatedObject && DataObject::getSchema()->hasOneComponent($relatedObject, $fieldOnRelation));
+            $this->hasOneMultiUpload = !$relatedObject || !DataObject::getSchema()->hasOneComponent($relatedObject, $fieldOnRelation);
         }
 
         return $this->hasOneMultiUpload;
@@ -63,7 +64,7 @@ class HasOneUploadField extends UploadField
      */
     public function saveInto(DataObjectInterface $record)
     {
-        list($relationName, $fieldOnRelation) = HasOneEdit::getRelationNameAndField($this);
+        [$relationName, $fieldOnRelation] = HasOneEdit::getRelationNameAndField($this);
         $record = HasOneEdit::getRelationRecord($this->getRecord(), $relationName);
 
         // Check type of relation
@@ -82,7 +83,7 @@ class HasOneUploadField extends UploadField
             // Polymorphic asignment
             if ($class === DataObject::class) {
                 $file = $id ? File::get()->byID($id) : null;
-                $fileClass = $file ? get_class($file) : File::class;
+                $fileClass = $file ? $file::class : File::class;
                 $record->{"{$fieldOnRelation}Class"} = $id ? $fileClass : null;
             }
 

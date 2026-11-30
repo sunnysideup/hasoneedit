@@ -2,6 +2,8 @@
 
 namespace Sunnysideup\HasOneEdit;
 
+use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\FieldList;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -25,7 +27,7 @@ class HasOneEdit
     ];
 
     /**
-     * @param \SilverStripe\Forms\FormField|string $field
+     * @param FormField|string $field
      * @return string[] Array of [relation name, field on relation]
      */
     public static function getRelationNameAndField($field)
@@ -38,9 +40,9 @@ class HasOneEdit
     }
 
     /**
-     * @param \SilverStripe\ORM\DataObject $parent
+     * @param DataObject $parent
      * @param string $relationName
-     * @return \SilverStripe\ORM\DataObject|null
+     * @return DataObject|null
      */
     public static function getRelationRecord(DataObject $parent, $relationName)
     {
@@ -50,7 +52,7 @@ class HasOneEdit
     }
 
     /**
-     * @param \SilverStripe\Forms\FormField|string $field
+     * @param FormField|string $field
      * @return bool
      */
     public static function isHasOneEditField($field)
@@ -59,7 +61,7 @@ class HasOneEdit
             $field = $field->getName();
         }
 
-        return boolval(strpos($field, static::FIELD_SEPARATOR));
+        return boolval(strpos($field, (string) static::FIELD_SEPARATOR));
     }
 
     /**
@@ -72,19 +74,18 @@ class HasOneEdit
     }
 
     /**
-
-     * @param \SilverStripe\ORM\DataObject $parent
+     * @param DataObject $parent
      * @param string $relation
      * @param array $fieldsToShow
      *               If nothing is provided, all getCMSFields dataFields will show.
      *               You can set fields to show by providing
      *               db, has_one, many_many, etc. OR
      *               You can also set the names of actual fields - e.g. MyTitle, Notes, etc.
-     * @return \SilverStripe\Forms\FieldList|\SilverStripe\Forms\FormField[]
+     * @return FieldList|FormField[]
      */
     public static function getInlineFields(DataObject $parent, string $relation, ?array $fieldsToShow = [])
     {
-        /** @var \SilverStripe\ORM\DataObject|\Sunnysideup\HasOneEdit\ProvidesHasOneInlineFields $relatedObject */
+        /** @var DataObject|ProvidesHasOneInlineFields $relatedObject */
         $relatedObject = static::getRelationRecord($parent, $relation);
 
         return $relatedObject->provideHasOneInlineFields($relation, $fieldsToShow);
